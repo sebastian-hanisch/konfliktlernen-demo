@@ -138,10 +138,10 @@ Die Demo zeigt das an einer kleinen Formel von Hand und **zählt** dann Fehlschl
 with st.expander("So funktioniert Konfliktlernen", expanded=True):
     st.markdown(
         """
-1. **Entscheiden und folgern.** Der Löser belegt eine Variable (eine *Entscheidung*, eine neue *Stufe*) und erzwingt daraus alles, was die Klauseln zwingend verlangen (*Einheitspropagation*).
+1. **Entscheiden und folgern.** Der Löser belegt eine Variable (eine *Entscheidung*, eine neue *Stufe*) und erzwingt daraus alles, was die Klauseln zwingend verlangen (*Unit Propagation*).
 2. **Konflikt.** Wird eine Klausel ganz falsch, ist das ein *Konflikt*: die Entscheidungen bis hierher passen nicht zusammen. Die DPLL-Suche kehrt nur eine Stufe zurück und probiert die Gegenwahl.
-3. **Analyse.** Der *Implikationsgraph* zeigt, welche Belegung welche erzwungen hat. Rückwärts vom Konflikt wird so lange aufgelöst, bis auf der Konfliktstufe nur noch **ein** Literal übrig ist (der *1-UIP*, erste eindeutige Implikationsstelle). Das Ergebnis ist die **gelernte Klausel**.
-4. **Lernen und Rücksprung.** Die gelernte Klausel folgt aus den Klauseln davor und verbietet die Belegung, die zu diesem Konflikt geführt hat; nach dem Rücksprung ist sie sofort eine Einheit. Der Löser **springt** auf die zweithöchste Stufe in der gelernten Klausel zurück; die Stufen dazwischen waren am Konflikt unbeteiligt.
+3. **Analyse.** Der *Implikationsgraph* zeigt, welche Belegung welche erzwungen hat. Rückwärts vom Konflikt wird so lange resolviert, bis auf der Konfliktstufe nur noch **ein** Literal übrig ist (der *1-UIP*, First Unique Implication Point). Das Ergebnis ist die **gelernte Klausel**.
+4. **Lernen und Rücksprung.** Die gelernte Klausel folgt aus den Klauseln davor und verbietet die Belegung, die zu diesem Konflikt geführt hat; nach dem Rücksprung ist sie sofort eine Unit-Klausel. Der Löser **springt** auf die zweithöchste Stufe in der gelernten Klausel zurück; die Stufen dazwischen waren am Konflikt unbeteiligt.
 5. **Warum das funktioniert:** Jede gelernte Klausel folgt aus den Klauseln davor (RUP, im Test geprüft); sie fasst einen ganzen Teilbaum von Fehlschlägen zusammen, den die Suche ohne Gedächtnis in vielen Ästen wiederholen kann.
         """
     )
@@ -255,7 +255,7 @@ st.markdown("---")
 st.markdown("## ❓ Kernfrage: Wie viel spart das Lernen gegenüber der Suche ohne Gedächtnis?")
 kind, text = verdict_formel(baum.widersprueche, baum.sackgassen, lauf["konflikte"], lauf["antwort"])
 getattr(st, kind)(text)
-st.caption("**Zählweise:** Das Vergleichsmaß ist der DPLL-**Widerspruch** (ein Blatt, an dem die Einheitspropagation eine leere Klausel erzeugt), denn er entspricht einem CDCL-Konflikt. "
+st.caption("**Zählweise:** Das Vergleichsmaß ist der DPLL-**Widerspruch** (ein Blatt, an dem die Unit Propagation eine leere Klausel erzeugt), denn er entspricht einem CDCL-Konflikt. "
            "Die **Sackgassen** des DPLL (Blätter und innere Knoten ohne Lösung darunter) sind bei unerfüllbaren Formeln 2 × Widersprüche − 1; wer Konflikte gegen Sackgassen stellt, überzeichnet den Vorsprung bei unerfüllbaren Formeln deshalb etwa um den Faktor 2. Sie stehen nur als Nebenzahl da.")
 
 st.markdown("---")
@@ -372,7 +372,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Der Vergleichsgegner ist dieser eine DPLL** (häufigste Variable, Einheitspropagation, Listenkopie). | Mit einer anderen Verzweigungsregel oder stärkerer Propagation ändern sich die Widerspruchszahlen; gemessen ist nur diese Variante. | Die Verzweigungsregel des CDCL selbst: Variablenwahl nach Aktivität. |
+| **Der Vergleichsgegner ist dieser eine DPLL** (häufigste Variable, Unit Propagation, Listenkopie). | Mit einer anderen Verzweigungsregel oder stärkerer Propagation ändern sich die Widerspruchszahlen; gemessen ist nur diese Variante. | Die Verzweigungsregel des CDCL selbst: Variablenwahl nach Aktivität. |
 | **Konflikte sind ein Maß für Aufwand.** | Ein Konflikt des CDCL kostet mehr Arbeit als ein Widerspruch des DPLL (Analyse, Lernen); die Zeit je Konflikt ist nicht gemessen, es gibt hier keine Zeitangabe als Befund. | Datenstrukturen des Lösers: Watched Literals. |
 | **Lernen lohnt bei jeder Formel.** | Bei den gemessenen kleinen Zufallsformeln und beim Schubfach bis h = 7 nicht (siehe Messzellen); der Vorteil zeigt sich erst bei wachsenden Zufallsformeln (und nicht bei jedem Verhältnis m/n). | Beim Schubfach: Symmetriebrechung. |
 | **Alle gelernten Klauseln bleiben nützlich.** | Sie häufen sich an und verlangsamen die Propagation. | Löschen gelernter Klauseln. |
@@ -393,7 +393,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $\mathrm{lvl}(\ell)$ | Entscheidungsstufe, auf der das Literal $\ell$ wahr wurde |
 | $d$ | Konfliktstufe: die aktuelle Entscheidungsstufe beim Konflikt |
 | $C_k$ | die verletzte Klausel (Konfliktklausel) |
-| $u,\ R$ | gelernte Klausel $\neg u \vee R$: $u$ ist die erste eindeutige Implikationsstelle (ein Literal der Stufe $d$), $R$ der Rest auf niedrigeren Stufen |
+| $u,\ R$ | gelernte Klausel $\neg u \vee R$: $u$ ist der First UIP (ein Literal der Stufe $d$), $R$ der Rest auf niedrigeren Stufen |
 | $\beta$ | Rücksprungstufe: die höchste Stufe der Literale in $R$ |
 | $W,\ S,\ N$ | DPLL-Widersprüche, Sackgassen und Knoten des Suchbaums |
 
@@ -413,17 +413,17 @@ Gesucht ist eine erfüllende Belegung oder der Nachweis, dass es keine gibt.
 | $C_k$ | die verletzte Klausel (Konfliktklausel) |
 | $W$, $S$ | DPLL-Widersprüche (Blätter mit leerer Klausel) und Sackgassen (Blätter und innere Knoten ohne Lösung darunter) |
 
-**Auflösung (Resolution).** Aus zwei Klauseln mit gegensätzlichem Literal folgt die Resolvente:
+**Resolution.** Aus zwei Klauseln mit gegensätzlichem Literal folgt die Resolvente:
 $$ (A \vee x) \wedge (B \vee \neg x) \;\Longrightarrow\; (A \vee B). $$
 
-**Gelernte Klausel (1-UIP).** Ausgehend von der Konfliktklausel wird in umgekehrter Reihenfolge der Belegung jeweils das letzte Literal der Stufe $d$ mit seiner Begründung aufgelöst, bis genau ein Literal $u$ der Stufe $d$ übrig bleibt (die erste eindeutige Implikationsstelle):
-$$ L = C_k \;\overset{\text{Auflösungen}}{\longrightarrow}\; \bigl(\neg u \vee R\bigr), \qquad \mathrm{lvl}(r) < d \text{ für alle } r \in R. $$
+**Gelernte Klausel (1-UIP).** Ausgehend von der Konfliktklausel wird in umgekehrter Reihenfolge der Belegung jeweils das letzte Literal der Stufe $d$ mit seiner Begründung resolviert, bis genau ein Literal $u$ der Stufe $d$ übrig bleibt (der First Unique Implication Point, kurz First UIP):
+$$ L = C_k \;\overset{\text{Resolutionsschritte}}{\longrightarrow}\; \bigl(\neg u \vee R\bigr), \qquad \mathrm{lvl}(r) < d \text{ für alle } r \in R. $$
 
-**Rücksprungstufe.** Die gelernte Klausel wird nach dem Rücksprung sofort zur Einheit:
+**Rücksprungstufe.** Die gelernte Klausel wird nach dem Rücksprung sofort zur Unit-Klausel:
 $$ \beta = \max\{\mathrm{lvl}(r) : r \in R\} \quad (\beta = 0 \text{ bei } R = \emptyset). $$
 Die Stufen $\beta+1,\dots,d-1$ werden übersprungen.
 
-**Folgerichtigkeit.** Jede gelernte Klausel $L$ folgt aus den Klauseln davor durch Einheitspropagation unter der Verneinung von $L$ (RUP); der Test prüft das mit einem unabhängigen Prüfer.
+**Folgerichtigkeit.** Jede gelernte Klausel $L$ folgt aus den Klauseln davor durch Unit Propagation unter der Verneinung von $L$ (RUP); der Test prüft das mit einem unabhängigen Prüfer.
 
 **Zählweise der Suche ohne Gedächtnis.** Im Suchbaum des DPLL hat jeder Knoten null Kinder (ein Blatt mit Widerspruch) oder zwei. Ist die Formel unerfüllbar, sind alle Blätter Widersprüche, und der Baum hat
 $$ N = 2W - 1 \quad \text{Knoten, und alle sind Sackgassen: } S = N. $$

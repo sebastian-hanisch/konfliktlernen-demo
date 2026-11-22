@@ -110,7 +110,7 @@ def stufentabelle(z: Zustand, inst) -> list:
             if x.art == "folge":
                 folgen.append(f"{S.literalname(inst, x.lit)} ({x.klausel_name})")
             elif x.art == "einheit":
-                folgen.append(f"{S.literalname(inst, x.lit)} (gelernte Einheit)")
+                folgen.append(f"{S.literalname(inst, x.lit)} (gelernte Unit-Klausel)")
         zeilen.append((s, dec, ", ".join(folgen) if folgen else "–"))
     return zeilen
 

@@ -57,7 +57,7 @@ def build_graph(inst, z: T.Zustand):
                            arrowcolor=C.COLOR_KONFLIKT, standoff=10, startstandoff=9, text="")
     # Knoten nach Art
     arten = {"entscheidung": ("diamond", C.COLOR_ENTSCHEIDUNG, "Entscheidung"), "folge": ("circle", C.COLOR_FOLGE, "erzwungen"),
-             "einheit": ("square", C.COLOR_FOLGE, "gelernte Einheit")}
+             "einheit": ("square", C.COLOR_FOLGE, "gelernte Unit-Klausel")}
     for art, (symbol, farbe, name) in arten.items():
         xs = [x for x in z.trail if x.art == art]
         if not xs:

@@ -67,9 +67,9 @@ def test_f1_sprung_und_trail_danach(f1):
     assert [(x.lit, x.stufe) for x in z.trail] == [(1, 1)]
     z = zs[10]                                                      # nach L1 und K3: x5 falsch, x6 wahr auf Stufe 1
     assert [(x.lit, x.art) for x in z.trail] == [(1, "entscheidung"), (-5, "folge"), (6, "folge")]
-    z = zs[13]                                                      # Sprung auf Stufe 0: die gelernte Einheit ¬x1 steht auf Stufe 0
+    z = zs[13]                                                      # Sprung auf Stufe 0: die gelernte Unit-Klausel ¬x1 steht auf Stufe 0
     assert z.sprung == (1, 0) and [(x.lit, x.stufe, x.art) for x in z.trail] == [(-1, 0, "einheit")]
-    assert T.stufentabelle(z, f1) == [(0, "", "¬x1 (gelernte Einheit)")]
+    assert T.stufentabelle(z, f1) == [(0, "", "¬x1 (gelernte Unit-Klausel)")]
     assert [g[3] for g in zs[-1].gelernt_liste] == [2, 1]           # Längen der gelernten Klauseln
 
 
