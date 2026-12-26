@@ -114,7 +114,7 @@ st.markdown(
     """
 Eine Suche **ohne Gedächtnis** (DPLL) kann denselben Fehler in vielen Ästen wiederholen. Ein Löser mit **Konfliktlernen** (CDCL) leitet aus dem Fehlschlag
 eine neue **Klausel** ab und **springt** bis zur Entscheidung zurück, die ihn verursacht hat; die Äste dazwischen entfallen. Die Demo zeigt das an einer Formel von Hand,
-**zählt** dann **Konflikte gegen Widersprüche** und fragt, wann das Lernen etwas bringt. Die Messungen zeigen: Gegen diesen DPLL zahlt sich der CDCL bei Zufalls-3-SAT (m/n = 4,26 und 4,5) ab n = 90
+**zählt** dann **Konflikte gegen Widersprüche** und fragt, wann das Lernen etwas bringt. Die Messungen zeigen: Gegen diesen DPLL zahlt sich der CDCL bei Zufalls-3-SAT mit m/n = 4,26 ab n = 90, mit m/n = 4,5 ab n = 70
 und bei Zuordnungen von Aufträgen zu Rampen (Färbung eines Konfliktgraphen) mit Grad 4,5 und 5,0 ab n = 60 aus, beim Schubfach erst bei h = 8. Der Aufwand wird gezählt, nie als Zeit gemessen.
 
 Weiter unten: die Experimente **🔍 Eine Formel von Hand**, **🔬 Wächst der Vorsprung mit der Größe?**, **🔬 Wo das Lernen hilft und wo nicht** und
@@ -168,7 +168,7 @@ vorg, meta = _vorgerechnet()
 # --- Experiment 1: eine Formel von Hand -----------------------------------------------------------------------------------------
 
 st.subheader("🔍 Eine Formel von Hand: Schritt für Schritt")
-st.caption("Feste Reihenfolge x1, x2, …, wahr zuerst, ohne Neustarts: so lässt sich jeder Schritt nachrechnen. Der CDCL ist der Löser des Kern-Pakets, der DPLL die Suche ohne Gedächtnis (gleiche Regel).")
+st.caption("Feste Reihenfolge x1, x2, …, wahr zuerst, ohne Neustarts: so lässt sich jeder Schritt nachrechnen. Der CDCL ist der Löser des Kern-Pakets, der DPLL die Suche ohne Gedächtnis mit derselben Reihenfolge; anders als der CDCL verzweigt er nur über Variablen aus noch offenen Klauseln und kennt kein Phase Saving.")
 c1, c2 = st.columns([3, 1])
 with c1:
     name = st.selectbox("Beispielformel", C.BEISPIELE, key="formel", help="F1 ist das Handbeispiel; die übrigen sind klein genug (höchstens 12 Variablen, 60 Klauseln) für die Schritt-für-Schritt-Ansicht.")
@@ -268,7 +268,7 @@ st.caption(f"Zufalls-3-SAT: je Zelle {len(C.SWEEP_SEEDS)} feste Formeln (Zufalls
 e1, e2 = st.columns(2)
 n_w = e1.select_slider("Variablen n (für das Verdikt)", C.N_ZUFALL, key="wachs_n", help="Das Diagramm zeigt alle n; das Verdikt nennt das gewählte.")
 verh = e2.select_slider("Klauseln je Variable m/n", C.VERHAELTNISSE, key="wachs_verh", format_func=C.zahl_de,
-                        help="4,26 liegt am Phasenübergang von Zufalls-3-SAT bei großem n; 4,0 ist leichter, 4,5 meist unerfüllbar.")
+                        help="4,26 liegt am Phasenübergang von Zufalls-3-SAT bei großem n. Von den gemessenen Formeln sind bei 4,0 die meisten erfüllbar, bei 4,5 ab n = 50 die meisten unerfüllbar.")
 reihe = wachstum_serie(vorg, verh)
 if not reihe:
     st.warning("Die vorgerechneten Messzellen fehlen (`kfl_vorgerechnet.json`).")
@@ -425,12 +425,12 @@ Die Stufen $\beta+1,\dots,d-1$ werden übersprungen.
 
 **Folgerichtigkeit.** Jede gelernte Klausel $L$ folgt aus den Klauseln davor durch Unit Propagation unter der Verneinung von $L$ (RUP); der Test prüft das mit einem unabhängigen Prüfer.
 
-**Zählweise der Suche ohne Gedächtnis.** Im Suchbaum des DPLL hat jeder Knoten null Kinder (ein Blatt mit Widerspruch) oder zwei. Ist die Formel unerfüllbar, sind alle Blätter Widersprüche, und der Baum hat
+**Zählweise der Suche ohne Gedächtnis.** Ist die Formel unerfüllbar, hat jeder Knoten im Suchbaum des DPLL null Kinder (ein Blatt mit Widerspruch) oder zwei, und der Baum hat
 $$ N = 2W - 1 \quad \text{Knoten, und alle sind Sackgassen: } S = N. $$
 Der Vergleich mit dem CDCL nimmt deshalb $W$ (der Widerspruch ist das Gegenstück zum Konflikt) und nicht $S$.
 
-**Literatur.** Konfliktklauseln aus dem Implikationsgraphen und nichtchronologisches Zurückspringen: J. P. Marques-Silva, K. A. Sakallah, GRASP: A Search Algorithm for Propositional Satisfiability, IEEE Transactions on Computers 48(5), 1999, S. 506–521 (Einleitung und Abschnitte 2 und 3.1 gelesen). Die Wahl des *First UIP* nennen G. Audemard, L. Simon, Predicting learnt clauses quality in modern SAT solvers, IJCAI 2009 (Abschnitte 3, 4 und 6 gelesen); ob GRASP selbst den ersten UIP als Standard nimmt, wurde nicht geprüft.
-Resolutionsbeweise des Schubfachprinzips sind nach A. Haken, The intractability of resolution, Theoretical Computer Science 39 (1985), 297–308, exponentiell lang (Haken selbst nur im Abstract gelesen; die Aussage nach P. Beame, T. Pitassi, R. Impagliazzo, Exponential lower bounds for the pigeonhole principle, Computational Complexity 3 (1993), 97–140, Einleitung gelesen). Gelernte Klauseln sind Resolventen; die Folgerung für den CDCL ist eine eigene, in den gelesenen Quellen nicht ausdrücklich genannte.
+**Literatur.** Konfliktklauseln aus dem Implikationsgraphen und nichtchronologisches Zurückspringen: J. P. Marques-Silva, K. A. Sakallah, GRASP – A New Search Algorithm for Satisfiability, technischer Bericht CSE-TR-292-96, University of Michigan, 1996 (spätere Zeitschriftenfassung: IEEE Transactions on Computers 48(5), 1999, S. 506–521). Der Bericht beschreibt auch die Unique Implication Points als Erweiterung der Konfliktanalyse. Dass meist die First-UIP-Klausel gelernt wird, halten G. Audemard, L. Simon, Predicting learnt clauses quality in modern SAT solvers, IJCAI 2009, fest.
+Resolutionsbeweise des Schubfachprinzips sind nach A. Haken, The intractability of resolution, Theoretical Computer Science 39 (1985), 297–308, exponentiell lang (Haken nicht selbst gelesen; zitiert nach T. Pitassi, P. Beame, R. Impagliazzo, Exponential lower bounds for the pigeonhole principle, Computational Complexity 3 (1993), 97–140). Gelernte Klauseln sind Resolventen; solche Formeln sind deshalb für jede Spielart des Klauselnlernens schwer (P. Beame, H. Kautz, A. Sabharwal, Towards understanding and harnessing the potential of clause learning, Journal of Artificial Intelligence Research 22 (2004), 319–351).
         """
     )
 
